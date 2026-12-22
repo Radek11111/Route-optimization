@@ -71,5 +71,6 @@ export function nearestNeighborMulti(input: Input): Solution {
     unassigned: Array.from(unvisited),
     totalCost: 0,
     feasible: false,
+    violationMinutes: 0,
   };
 }

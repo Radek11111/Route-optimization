@@ -3,4 +3,5 @@ export type Solution = {
   unassigned: number[];
   totalCost: number;
   feasible: boolean;
+  violationMinutes: number;
 };

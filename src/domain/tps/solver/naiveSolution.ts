@@ -14,5 +14,6 @@ export function naiveSolution(
     unassigned: [],
     totalCost: 0,
     feasible: true,
+    violationMinutes: 0,
   };
 }

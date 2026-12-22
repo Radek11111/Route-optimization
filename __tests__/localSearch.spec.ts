@@ -42,6 +42,7 @@ describe("localSearch", () => {
       unassigned: [],
       totalCost: 0,
       feasible: false,
+      violationMinutes: 0,
     };
 
     const result = localSearch(solution, input);
@@ -54,6 +55,7 @@ describe("localSearch", () => {
       unassigned: [],
       totalCost: 0,
       feasible: false,
+      violationMinutes: 0,
     };
 
     const result = localSearch(solution, input);

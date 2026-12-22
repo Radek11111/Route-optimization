@@ -1,6 +1,7 @@
 import { Constraints } from "@/domain/types/Constraints";
 import { Point } from "@/domain/types/Point";
 import { routeCostEvaluator } from "../evaluators/routeCostEvaluator";
+import { isBetterSolution } from "../utils/isBetterSolution";
 
 type Input = {
   matrix: number[][];
@@ -16,7 +17,7 @@ type TwoOptResult = {
 
 export function twoOpt(route: number[], input: Input): TwoOptResult {
   validateRoute(route, input.points);
-  
+
   let bestRoute = [...route];
   let bestCost = routeCostEvaluator(
     bestRoute,
@@ -24,7 +25,7 @@ export function twoOpt(route: number[], input: Input): TwoOptResult {
     input.points,
     input.constraints,
     input.depotIndex,
-  ).totalCost;
+  );
 
   let improved = false;
 
@@ -40,9 +41,9 @@ export function twoOpt(route: number[], input: Input): TwoOptResult {
         input.points,
         input.constraints,
         input.depotIndex,
-      ).totalCost;
+      );
 
-      if (newCost < bestCost) {
+      if (isBetterSolution(newCost, bestCost)) {
         bestRoute = newRoute;
         bestCost = newCost;
         improved = true;

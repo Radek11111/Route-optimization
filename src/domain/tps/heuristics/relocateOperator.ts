@@ -1,8 +1,7 @@
 import { Solution } from "@/domain/types/Solution";
-import { solutionCostEvaluator } from "../evaluators/solutionCostEvaluator";
 import { Point } from "@/domain/types/Point";
 import { Constraints } from "@/domain/types/Constraints";
-import { isBetterSolution } from "../utils/isBetterSolution";
+import { isBetterSolution, sumScores } from "../utils/isBetterSolution";
 import { routeCostEvaluator } from "../evaluators/routeCostEvaluator";
 
 type Input = {
@@ -31,10 +30,7 @@ export function relocateOperator(solution: Solution, input: Input) {
   do {
     improved = false;
 
-    let bestTotalCost = routeCosts.reduce(
-      (sum, cost) => sum + cost.totalCost,
-      0,
-    );
+    const best = sumScores(routeCosts);
 
     outer: for (
       let fromRouteIndex = 0;
@@ -84,14 +80,23 @@ export function relocateOperator(solution: Solution, input: Input) {
                   input.depotIndex,
                 );
 
-            const candidateTotalCost =
-              bestTotalCost -
-              routeCosts[fromRouteIndex].totalCost -
-              (sameRoute ? 0 : routeCosts[toRouteIndex].totalCost) +
-              fromCost.totalCost +
-              (sameRoute ? 0 : toCost.totalCost);
+            const removed = sameRoute
+              ? routeCosts[fromRouteIndex]
+              : sumScores([
+                  routeCosts[fromRouteIndex],
+                  routeCosts[toRouteIndex],
+                ]);
+            const added = sameRoute ? fromCost : sumScores([fromCost, toCost]);
 
-            if (candidateTotalCost < bestTotalCost) {
+            const candidate = {
+              totalCost: best.totalCost - removed.totalCost + added.totalCost,
+              violationMinutes:
+                best.violationMinutes -
+                removed.violationMinutes +
+                added.violationMinutes,
+            };
+
+            if (isBetterSolution(candidate, best)) {
               bestRoutes[fromRouteIndex] = candidateFrom;
               if (!sameRoute) bestRoutes[toRouteIndex] = candidateTo;
 
@@ -108,17 +113,14 @@ export function relocateOperator(solution: Solution, input: Input) {
     }
   } while (improved);
 
-  const finalTotalCost = routeCosts.reduce(
-    (sum, cost) => sum + cost.totalCost,
-    0,
-  );
-
+  const final = sumScores(routeCosts);
   return {
     solution: {
       routes: bestRoutes,
       unassigned: solution.unassigned,
-      totalCost: finalTotalCost,
+      totalCost: final.totalCost,
       feasible: routeCosts.every((c) => c.feasible),
+      violationMinutes: final.violationMinutes,
     },
     improved: globalImproved,
   };

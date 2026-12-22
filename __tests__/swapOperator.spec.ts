@@ -41,6 +41,7 @@ describe("swapOperator", () => {
     routes: [[1, 2], [3]],
     totalCost: 0,
     feasible: true,
+    violationMinutes: 0,
     unassigned: [],
   };
   it("improves solution when beneficial", () => {
@@ -48,6 +49,7 @@ describe("swapOperator", () => {
       routes: [[2, 1], [3]],
       totalCost: 0,
       feasible: true,
+      violationMinutes: 0,
       unassigned: [],
     };
     const result = swapOperator(solution, input);
@@ -118,6 +120,7 @@ describe("swapOperator", () => {
       unassigned: [],
       totalCost: 0,
       feasible: true,
+      violationMinutes: 0,
     };
     const result = swapOperator(initialSolution, input);
 

@@ -4,6 +4,7 @@ import { Solution } from "@/domain/types/Solution";
 import { nearestNeighborMultiRandom } from "../heuristics/nearestNeighborMultiRandom";
 import { localSearch } from "./localSearch";
 import { createEmptySolution } from "../factories/createEmptySolution";
+import { isBetterSolution } from "../utils/isBetterSolution";
 
 type Input = {
   matrix: number[][];
@@ -22,7 +23,6 @@ export function multiStartSolver(input: Input): Solution {
   const iterations = input.iterations ?? 20;
 
   let bestSolution: Solution | null = null;
-  let bestCost = Infinity;
 
   for (let i = 0; i < iterations; i++) {
     const initialSolution = nearestNeighborMultiRandom({
@@ -42,10 +42,9 @@ export function multiStartSolver(input: Input): Solution {
       maxIterations: 50,
     });
 
-    const cost = improvedSolution.solution.totalCost;
-    if (cost < bestCost) {
-      bestCost = cost;
-      bestSolution = improvedSolution.solution;
+    const candidate = improvedSolution.solution;
+    if (!bestSolution || isBetterSolution(candidate, bestSolution)) {
+      bestSolution = candidate;
     }
   }
   if (!bestSolution) {

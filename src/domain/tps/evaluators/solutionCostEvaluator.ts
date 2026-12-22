@@ -13,6 +13,7 @@ export function solutionCostEvaluator(
 ): CostResult {
   let totalCost = 0;
   let feasible = true;
+  let violationMinutes = 0;
 
   const breakdown = createEmptyBreakdown();
 
@@ -25,6 +26,7 @@ export function solutionCostEvaluator(
       depotIndex,
     );
     totalCost += result.totalCost;
+    violationMinutes += result.violationMinutes;
 
     breakdown.travelTime += result.breakdown.travelTime;
     breakdown.serviceTime += result.breakdown.serviceTime;
@@ -44,5 +46,5 @@ export function solutionCostEvaluator(
     }
   }
 
-  return { totalCost, feasible, breakdown };
+  return { totalCost, feasible, violationMinutes, breakdown };
 }

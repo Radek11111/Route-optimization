@@ -13,8 +13,3 @@ export interface CostBreakdown {
   drivingRulesPenalty: number;
 }
 
-export interface CostResult {
-  totalCost: number;
-  breakdown: CostBreakdown;
-  feasible: boolean;
-}

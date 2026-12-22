@@ -79,6 +79,7 @@ export function nearestNeighborMultiRandom(input: Input): Solution {
     unassigned: Array.from(unvisited),
     totalCost: evaluation.totalCost,
     feasible: evaluation.feasible,
+    violationMinutes: evaluation.violationMinutes,
   };
 }
 

@@ -64,6 +64,7 @@ export function localSearch(initialSolution: Solution, input: Input) {
       ...currentSolution,
       totalCost: finalCost.totalCost,
       feasible: finalCost.feasible,
+      violationMinutes: finalCost.violationMinutes,
     },
     iterations: iteration,
   };

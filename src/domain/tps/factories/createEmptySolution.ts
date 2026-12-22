@@ -6,5 +6,6 @@ export function createEmptySolution(vehicleCount: number): Solution {
     unassigned: [],
     totalCost: 0,
     feasible: true,
+    violationMinutes: 0,
   };
 }

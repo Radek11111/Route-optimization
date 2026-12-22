@@ -12,6 +12,8 @@ import { calculateDrivingRulesPenalty } from "../penalties/drivingRules.penalty"
 import { calculateShiftEndPenalty } from "../penalties/shiftEnd.penalty";
 import { CostResult } from "@/domain/types/CostResult";
 
+const RETURN_VIOLATION_MINUTES = 1440;
+
 export function routeCostEvaluator(
   route: number[],
   matrix: number[][],
@@ -54,15 +56,20 @@ export function routeCostEvaluator(
     breakdown.returnToDepotPenalty +
     breakdown.drivingRulesPenalty;
 
+  const violationMinutes =
+    state.violations.workTime +
+    state.violations.shiftEnd +
+    state.violations.timeWindows.reduce((sum, v) => sum + v.violation, 0) +
+    (state.violations.returnViolation ? RETURN_VIOLATION_MINUTES : 0);
+
   const feasible =
-    state.violations.workTime === 0 &&
-    state.violations.shiftEnd === 0 &&
-    state.violations.timeWindows.length === 0 &&
-    !state.violations.returnViolation;
-  state.violations.drivingRulesViolations.length === 0;
+    violationMinutes === 0 &&
+    state.violations.drivingRulesViolations.length === 0;
+
   return {
     totalCost,
     breakdown,
     feasible,
+    violationMinutes,
   };
 }
