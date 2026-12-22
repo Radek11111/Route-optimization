@@ -75,18 +75,19 @@ function consumeDriving(
   let remaining = totalMinutes;
 
   while (remaining > 0) {
+    // Checked before the break: a daily rest also resets continuous driving.
+    const dailyCapacity = getDailyDrivingCapacity(state, drivingRules);
+
+    if (dailyCapacity <= 0) {
+      insertDailyRest(state, drivingRules);
+      continue;
+    }
+
     const continuousCapacity =
       drivingRules.maxContinuousDrivingMinutes - state.continuousDrivingMinutes;
 
     if (continuousCapacity <= 0) {
       advanceTime(state, drivingRules.drivingBreakMinutes, "shortBreak");
-      continue;
-    }
-
-    const dailyCapacity = getDailyDrivingCapacity(state, drivingRules);
-
-    if (dailyCapacity <= 0) {
-      insertDailyRest(state, drivingRules);
       continue;
     }
 
@@ -127,10 +128,12 @@ function getDailyDrivingCapacity(
   state: RouteSimulationState,
   rules: DrivingRules,
 ): number {
-  const regularCapacity =
-    rules.maxDailyDrivingMinutes - state.drivingSinceRestMinutes;
+  const currentLimit = state.exceptionUsedThisCycle
+    ? rules.maxDailyDrivingExceptionMinutes
+    : rules.maxDailyDrivingMinutes;
+  const currentCapacity = currentLimit - state.drivingSinceRestMinutes;
 
-  if (regularCapacity > 0) return regularCapacity;
+  if (currentCapacity > 0) return currentCapacity;
 
   if (
     !state.exceptionUsedThisCycle &&

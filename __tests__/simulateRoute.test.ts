@@ -521,7 +521,7 @@ describe("simulateRoute", () => {
     simulateRoute([1], matrix, points, constraints, 0, state);
 
     expect(state.totalTravelTime).toBe(600);
-    expect(state.totalBreakTime).toBe(90);
+    expect(state.totalBreakTime).toBe(45);
     expect(state.totalRestTime).toBe(660);
     expect(state.drivingSinceRestMinutes).toBe(60);
   });
