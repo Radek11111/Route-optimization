@@ -66,10 +66,12 @@ export function RouteFormFields() {
     register,
     control,
     watch,
+    resetField,
     formState: { errors },
   } = useFormContext<CreateRouteInput>();
 
   const driverMode = watch("driverMode");
+  const isTruck = driverMode === "TRUCK";
 
   return (
     <div className="space-y-4">
@@ -117,7 +119,14 @@ export function RouteFormFields() {
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label>Początek zmiany</Label>
+          {isTruck ? (
+            <LabelWithInfo
+              label="Początek trasy"
+              info="Godzina wyjazdu pierwszego dnia. Długość dnia, przerwy i odpoczynki wynikają z rozporządzenia 561/2006, więc kierowca może jechać także w nocy. Punkt bez okna czasowego może zostać obsłużony o każdej porze."
+            />
+          ) : (
+            <Label>Początek zmiany</Label>
+          )}
           <Controller
             control={control}
             name="workStartMinutes"
@@ -136,47 +145,51 @@ export function RouteFormFields() {
             </p>
           )}
         </div>
+        {!isTruck && (
+          <div className="space-y-2">
+            <LabelWithInfo
+              label="Koniec zmiany"
+              info="Twarda godzina — kierowca nie może pracować po tej godzinie, nawet jeśli nie wyczerpał limitu aktywnego czasu pracy poniżej."
+            />
+            <Controller
+              control={control}
+              name="workEndMinutes"
+              render={({ field }) => (
+                <Input
+                  type="time"
+                  value={minutesToTime(field.value)}
+                  onChange={(e) => field.onChange(timeToMinutes(e.target.value))}
+                  onBlur={field.onBlur}
+                />
+              )}
+            />
+            {errors.workEndMinutes && (
+              <p className="text-sm text-red-500">
+                {errors.workEndMinutes.message}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {!isTruck && (
         <div className="space-y-2">
           <LabelWithInfo
-            label="Koniec zmiany"
-            info="Twarda godzina — kierowca nie może pracować po tej godzinie, nawet jeśli nie wyczerpał limitu aktywnego czasu pracy poniżej."
+            label="Maks. aktywny czas pracy (minuty)"
+            info="Suma jazdy, obsługi i oczekiwania — niezależnie od pory dnia. Odrębne od godziny końca zmiany powyżej."
           />
-          <Controller
-            control={control}
-            name="workEndMinutes"
-            render={({ field }) => (
-              <Input
-                type="time"
-                value={minutesToTime(field.value)}
-                onChange={(e) => field.onChange(timeToMinutes(e.target.value))}
-                onBlur={field.onBlur}
-              />
-            )}
+          <Input
+            type="number"
+            min={0}
+            {...register("maxWorkDurationMinutes", { valueAsNumber: true })}
           />
-          {errors.workEndMinutes && (
+          {errors.maxWorkDurationMinutes && (
             <p className="text-sm text-red-500">
-              {errors.workEndMinutes.message}
+              {errors.maxWorkDurationMinutes.message}
             </p>
           )}
         </div>
-      </div>
-
-      <div className="space-y-2">
-        <LabelWithInfo
-          label="Maks. aktywny czas pracy (minuty)"
-          info="Suma jazdy, obsługi i oczekiwania — niezależnie od pory dnia. Odrębne od godziny końca zmiany powyżej."
-        />
-        <Input
-          type="number"
-          min={0}
-          {...register("maxWorkDurationMinutes", { valueAsNumber: true })}
-        />
-        {errors.maxWorkDurationMinutes && (
-          <p className="text-sm text-red-500">
-            {errors.maxWorkDurationMinutes.message}
-          </p>
-        )}
-      </div>
+      )}
 
       <div className="flex items-center gap-2">
         <input
@@ -193,7 +206,17 @@ export function RouteFormFields() {
           control={control}
           name="driverMode"
           render={({ field }) => (
-            <Select value={field.value} onValueChange={field.onChange}>
+            <Select
+              value={field.value}
+              onValueChange={(mode) => {
+                field.onChange(mode);
+                // Fields hidden for a truck must not block saving the form.
+                if (mode === "TRUCK") {
+                  resetField("workEndMinutes");
+                  resetField("maxWorkDurationMinutes");
+                }
+              }}
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>

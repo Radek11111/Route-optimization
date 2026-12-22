@@ -34,10 +34,12 @@ const REFINE_OPTIONS = {
 };
 
 export function shiftLengthRefinement(data: {
+  driverMode?: "TRUCK" | "COURIER" | "NONE";
   workStartMinutes?: number;
   workEndMinutes?: number;
 }) {
   return (
+    data.driverMode === "TRUCK" ||
     data.workStartMinutes === undefined ||
     data.workStartMinutes !== data.workEndMinutes
   );

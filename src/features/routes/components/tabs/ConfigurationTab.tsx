@@ -62,11 +62,17 @@ export function ConfigurationTab({ routeId }: Props) {
       <Row label="Powrót do bazy" value={route.returnToDepot ? "Tak" : "Nie"} />
       <Section title="Czas pracy" />
       <Row label="Początek" value={minutesToTime(route.workStartMinutes)} />
-      <Row label="Koniec" value={minutesToTime(route.workEndMinutes)} />
-      <Row
-        label="Maks. czas pracy"
-        value={formatDuration(route.maxWorkDurationMinutes)}
-      />
+      {route.driverMode === "TRUCK" ? (
+        <Row label="Limity dnia" value="Reguły 561/2006" />
+      ) : (
+        <>
+          <Row label="Koniec" value={minutesToTime(route.workEndMinutes)} />
+          <Row
+            label="Maks. czas pracy"
+            value={formatDuration(route.maxWorkDurationMinutes)}
+          />
+        </>
+      )}
 
       {isCourierWithBreak && (
         <>

@@ -35,7 +35,11 @@ describe("route working hours validation", () => {
   });
 
   it("rejects a shift that starts and ends at the same time", () => {
-    const sameTime = { workStartMinutes: 480, workEndMinutes: 480 };
+    const sameTime = {
+      driverMode: "NONE",
+      workStartMinutes: 480,
+      workEndMinutes: 480,
+    };
 
     expect(createIsValid(sameTime)).toBe(false);
     expect(updateRouteSchema.safeParse(sameTime).success).toBe(false);
