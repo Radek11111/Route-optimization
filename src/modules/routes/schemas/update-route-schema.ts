@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { routeSchemaShape } from "./create-route.schema";
+import {
+  routeSchemaShape,
+  SHIFT_LENGTH_REFINE_OPTIONS,
+  shiftLengthRefinement,
+} from "./create-route.schema";
 
 const partialRouteShape = routeSchemaShape.partial();
 
@@ -16,12 +20,11 @@ function courierBreakRulesRefinement(
   );
 }
 
-export const updateRouteSchema = partialRouteShape.refine(
-  courierBreakRulesRefinement,
-  {
+export const updateRouteSchema = partialRouteShape
+  .refine(courierBreakRulesRefinement, {
     message: "Tryb kuriera wymaga podania przerwy po X minutach i jej długości",
     path: ["courierBreakAfterMinutes"],
-  },
-);
+  })
+  .refine(shiftLengthRefinement, SHIFT_LENGTH_REFINE_OPTIONS);
 
 export type UpdateRouteInput = z.infer<typeof updateRouteSchema>;

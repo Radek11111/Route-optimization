@@ -1,5 +1,6 @@
 import { Constraints } from "@/domain/types/Constraints";
 import { RouteSimulationState } from "@/domain/types/RouteSimulationState";
+import { getShiftEndMinutes } from "../utils/getShiftEndMinutes";
 
 export function finalizeSimulation(
   state: RouteSimulationState,
@@ -13,8 +14,10 @@ export function finalizeSimulation(
       workedMinutes - constraints.maxWorkDurationMinutes;
   }
 
-  if (state.currentTime > constraints.workEndMinutes) {
-    state.violations.shiftEnd = state.currentTime - constraints.workEndMinutes;
+  const shiftEnd = getShiftEndMinutes(constraints);
+
+  if (state.currentTime > shiftEnd) {
+    state.violations.shiftEnd = state.currentTime - shiftEnd;
   }
 
   if (constraints.returnToDepot && state.lastPointIndex !== depotIndex) {

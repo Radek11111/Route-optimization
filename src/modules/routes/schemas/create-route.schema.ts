@@ -4,9 +4,9 @@ export const routeSchemaShape = z.object({
   name: z.string().min(1).max(255),
   description: z.string().max(1000).optional(),
   vehicleCount: z.number().int().min(1).max(1000),
-  workStartMinutes: z.number().int().min(0),
-  workEndMinutes: z.number().int().min(0),
-  maxWorkDurationMinutes: z.number().int().min(0),
+  workStartMinutes: z.number().int().min(0).max(1439),
+  workEndMinutes: z.number().int().min(0).max(1440),
+  maxWorkDurationMinutes: z.number().int().min(1),
   returnToDepot: z.boolean(),
   ratePerKm: z.number().optional(),
 
@@ -33,9 +33,23 @@ const REFINE_OPTIONS = {
   path: ["courierBreakAfterMinutes"]
 };
 
-export const createRouteSchema = routeSchemaShape.refine(
-  courierBreakRulesRefinement,
-  REFINE_OPTIONS,
-);
+export function shiftLengthRefinement(data: {
+  workStartMinutes?: number;
+  workEndMinutes?: number;
+}) {
+  return (
+    data.workStartMinutes === undefined ||
+    data.workStartMinutes !== data.workEndMinutes
+  );
+}
+
+export const SHIFT_LENGTH_REFINE_OPTIONS = {
+  message: "Początek i koniec zmiany nie mogą być takie same",
+  path: ["workEndMinutes"],
+};
+
+export const createRouteSchema = routeSchemaShape
+  .refine(courierBreakRulesRefinement, REFINE_OPTIONS)
+  .refine(shiftLengthRefinement, SHIFT_LENGTH_REFINE_OPTIONS);
 
 export type CreateRouteInput = z.infer<typeof createRouteSchema>;
