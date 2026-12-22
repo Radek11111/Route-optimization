@@ -1,6 +1,7 @@
 "use client";
 
 import { formatMinutes } from "@/utils/formatMinutes";
+import { getSolutionDuration } from "@/features/solutions/getSolutionDuration";
 import { useSolution } from "../../api/useSolution";
 
 type Props = {
@@ -73,7 +74,7 @@ export function SolutionPanel({ routeId }: Props) {
           <p className="text-xs text-muted-foreground uppercase tracking-wide">
             Czas
           </p>
-          <p className="font-semibold">{formatMinutes(solution.totalCost)}</p>
+          <p className="font-semibold">{formatMinutes(getSolutionDuration(solution.vehicleRoutes))}</p>
         </div>
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">

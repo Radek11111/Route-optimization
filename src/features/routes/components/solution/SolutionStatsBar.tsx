@@ -1,6 +1,7 @@
 "use client";
 
 import { formatMinutes } from "@/utils/formatMinutes";
+import { getSolutionDuration } from "@/features/solutions/getSolutionDuration";
 import { useSolution } from "../../api/useSolution";
 
 type Props = {
@@ -36,7 +37,7 @@ export function SolutionStatsBar({ routeId }: Props) {
     },
     {
       label: "Czas",
-      value: formatMinutes(solution.totalCost),
+      value: formatMinutes(getSolutionDuration(solution.vehicleRoutes)),
     },
     {
       label: "Koszt",

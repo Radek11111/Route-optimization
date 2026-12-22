@@ -15,7 +15,9 @@ export function ComparisonTable({ solution }: Props) {
   const avgPoints =
     activeVehicles > 0 ? (assignedPoints / activeVehicles).toFixed(1) : "-";
 
-  const naiveVehicles = solution.vehicleRoutes.length;
+  // The naive route visits all points in order with a single vehicle.
+  const naiveVehicles = 1;
+  const extraVehicles = activeVehicles - naiveVehicles;
   const naiveCost =
     solution.estimatedPrice && solution.savedPercent
       ? (solution.estimatedPrice / (1 - solution.savedPercent / 100)).toFixed(2)
@@ -48,8 +50,8 @@ export function ComparisonTable({ solution }: Props) {
       label: "Pojazdy",
       naive: naiveVehicles,
       optimized: activeVehicles,
-      diff: `${activeVehicles - naiveVehicles}`,
-      positive: activeVehicles < naiveVehicles,
+      diff: extraVehicles > 0 ? `+${extraVehicles}` : `${extraVehicles}`,
+      positive: false,
     },
 
   ];
