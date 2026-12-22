@@ -1,7 +1,7 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 
 export default clerkMiddleware({
-  clockSkewInMs: process.env.NODE_ENV === "development" ? 60000 : 5000,
+  clockSkewInMs: process.env.NODE_ENV === "development" ? 130000 : 5000,
 });
 
 export const config = {
