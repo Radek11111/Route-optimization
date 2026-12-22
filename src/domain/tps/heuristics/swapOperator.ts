@@ -2,7 +2,7 @@ import { Solution } from "@/domain/types/Solution";
 import { Constraints } from "@/domain/types/Constraints";
 import { Point } from "@/domain/types/Point";
 import { routeCostEvaluator } from "../evaluators/routeCostEvaluator";
-import { isBetterSolution, sumScores } from "../utils/isBetterSolution";
+import { isBetterSolution, scoreRoutes } from "../utils/isBetterSolution";
 
 type Input = {
   matrix: number[][];
@@ -29,7 +29,7 @@ export function swapOperator(solution: Solution, input: Input) {
 
   do {
     improved = false;
-    const best = sumScores(routeCosts);
+    const best = scoreRoutes(routeCosts);
 
     outer: for (let r1 = 0; r1 < bestRoutes.length; r1++) {
       for (let r2 = r1; r2 < bestRoutes.length; r2++) {
@@ -53,14 +53,7 @@ export function swapOperator(solution: Solution, input: Input) {
                 input.depotIndex,
               );
 
-              const candidateScore = {
-                totalCost:
-                  best.totalCost - routeCosts[r1].totalCost + cost.totalCost,
-                violationMinutes:
-                  best.violationMinutes -
-                  routeCosts[r1].violationMinutes +
-                  cost.violationMinutes,
-              };
+              const candidateScore = scoreRoutes(routeCosts, { [r1]: cost });
 
               if (isBetterSolution(candidateScore, best)) {
                 bestRoutes[r1] = candidate;
@@ -93,20 +86,10 @@ export function swapOperator(solution: Solution, input: Input) {
               input.depotIndex,
             );
 
-            const candidateScore = {
-              totalCost:
-                best.totalCost -
-                routeCosts[r1].totalCost -
-                routeCosts[r2].totalCost +
-                cost1.totalCost +
-                cost2.totalCost,
-              violationMinutes:
-                best.violationMinutes -
-                routeCosts[r1].violationMinutes -
-                routeCosts[r2].violationMinutes +
-                cost1.violationMinutes +
-                cost2.violationMinutes,
-            };
+            const candidateScore = scoreRoutes(routeCosts, {
+              [r1]: cost1,
+              [r2]: cost2,
+            });
 
             if (isBetterSolution(candidateScore, best)) {
               bestRoutes[r1] = candidate1;
@@ -123,7 +106,7 @@ export function swapOperator(solution: Solution, input: Input) {
     }
   } while (improved);
 
-  const final = sumScores(routeCosts);
+  const final = scoreRoutes(routeCosts);
 
   return {
     solution: {

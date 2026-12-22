@@ -2,6 +2,7 @@ import { nearestNeighborMultiRandom } from "@/domain/tps/heuristics/nearestNeigh
 import { multiStartSolver } from "@/domain/tps/solver/multiStartSolver";
 
 import { describe, expect, it } from "vitest";
+import { createSeededRandom } from "./helpers/seededRandom";
 
 describe("multiStartSolver", () => {
   const matrix = [
@@ -107,15 +108,26 @@ describe("multiStartSolver", () => {
       depotIndex: input.depotIndex,
       points: input.points,
       constraints: input.constraints,
+      randomness: 3,
+      rng: createSeededRandom(1),
     });
 
-    const multi = multiStartSolver(input);
+    // Same seed, so the first start is exactly the single solution.
+    const multi = multiStartSolver({ ...input, rng: createSeededRandom(1) });
 
     expect(multi.totalCost).toBeLessThanOrEqual(single.totalCost);
   });
   it("more iterations should not worsen solution", () => {
-    const low = multiStartSolver({ ...input, iterations: 2 });
-    const high = multiStartSolver({ ...input, iterations: 10 });
+    const low = multiStartSolver({
+      ...input,
+      iterations: 2,
+      rng: createSeededRandom(1),
+    });
+    const high = multiStartSolver({
+      ...input,
+      iterations: 10,
+      rng: createSeededRandom(1),
+    });
 
     expect(high.totalCost).toBeLessThanOrEqual(low.totalCost);
   });

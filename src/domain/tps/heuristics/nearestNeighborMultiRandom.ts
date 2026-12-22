@@ -11,6 +11,7 @@ type Input = {
   randomness?: number;
   points: Point[];
   constraints: Constraints;
+  rng?: () => number;
 };
 
 export function nearestNeighborMultiRandom(input: Input): Solution {
@@ -20,6 +21,7 @@ export function nearestNeighborMultiRandom(input: Input): Solution {
     durationMatrix,
     depotIndex,
     randomness = 2,
+    rng = Math.random,
   } = input;
 
   validateMatrix(durationMatrix, pointCount);
@@ -56,7 +58,7 @@ export function nearestNeighborMultiRandom(input: Input): Solution {
 
       if (candidates.length === 0) break;
 
-      const chosen = candidates[getRandomInt(candidates.length)];
+      const chosen = candidates[Math.floor(rng() * candidates.length)];
 
       route.push(chosen.idx);
       unvisited.delete(chosen.idx);
@@ -89,8 +91,4 @@ function validateMatrix(matrix: number[][], size: number) {
       throw new Error(`Matrix must be ${size}x${size}`);
     }
   }
-}
-
-function getRandomInt(max: number) {
-  return Math.floor(Math.random() * max);
 }

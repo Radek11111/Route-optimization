@@ -4,7 +4,7 @@ import { Solution } from "@/domain/types/Solution";
 import { nearestNeighborMultiRandom } from "../heuristics/nearestNeighborMultiRandom";
 import { localSearch } from "./localSearch";
 import { createEmptySolution } from "../factories/createEmptySolution";
-import { isBetterSolution } from "../utils/isBetterSolution";
+import { isBetterSolution, scoreSolution } from "../utils/isBetterSolution";
 
 type Input = {
   matrix: number[][];
@@ -13,6 +13,8 @@ type Input = {
   depotIndex: number;
   vehicleCount: number;
   iterations?: number;
+  /** Source of randomness, replaceable for repeatable results. */
+  rng?: () => number;
 };
 
 export function multiStartSolver(input: Input): Solution {
@@ -33,6 +35,7 @@ export function multiStartSolver(input: Input): Solution {
       randomness: 3,
       points: input.points,
       constraints: input.constraints,
+      rng: input.rng,
     });
     const improvedSolution = localSearch(initialSolution, {
       matrix: input.matrix,
@@ -43,7 +46,13 @@ export function multiStartSolver(input: Input): Solution {
     });
 
     const candidate = improvedSolution.solution;
-    if (!bestSolution || isBetterSolution(candidate, bestSolution)) {
+    if (
+      !bestSolution ||
+      isBetterSolution(
+        scoreSolution(candidate, input.points),
+        scoreSolution(bestSolution, input.points),
+      )
+    ) {
       bestSolution = candidate;
     }
   }
