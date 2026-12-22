@@ -7,6 +7,8 @@ export function createSimulationState(
 ): RouteSimulationState {
   return {
     currentTime: constraints.workStartMinutes,
+    dayStartTime: constraints.workStartMinutes,
+    dayBreakMinutes: 0,
     totalTravelTime: 0,
     totalServiceTime: 0,
     totalBreakTime: 0,

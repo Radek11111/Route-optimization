@@ -100,10 +100,16 @@ describe("simulateRoute", () => {
       end: 5,
     };
 
-    const route = [1];
-    const state = createSimulationState(0, baseConstraints);
+    // Without daily rests there is no next day to wait for.
+    const singleShift: Constraints = {
+      ...baseConstraints,
+      drivingRules: undefined,
+    };
 
-    simulateRoute(route, matrix, points, baseConstraints, 0, state);
+    const route = [1];
+    const state = createSimulationState(0, singleShift);
+
+    simulateRoute(route, matrix, points, singleShift, 0, state);
 
     expect(state.violations.timeWindows).toHaveLength(1);
 
@@ -143,6 +149,8 @@ describe("simulateRoute", () => {
 
     const strictConstraints: Constraints = {
       ...baseConstraints,
+      // With EU rules the route would be split into several days instead.
+      drivingRules: undefined,
       workStartMinutes: 0,
       workEndMinutes: 20,
       maxWorkDurationMinutes: 20,

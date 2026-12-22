@@ -1,10 +1,24 @@
 import { Constraints, DrivingRules } from "@/domain/types/Constraints";
 import { Point } from "@/domain/types/Point";
 import { RouteSimulationState } from "@/domain/types/RouteSimulationState";
+import { getMinutesSinceClose, getMinutesUntilOpen } from "../utils/timeWindow";
 import { finalizeSimulation } from "./finalizeSimulation";
+import {
+  alignToShift,
+  extendRest,
+  fitsNewDay,
+  getNextShiftStart,
+  getRemainingDayMinutes,
+  getRemainingWorkMinutes,
+  getRestMinutes,
+  hasDailyRests,
+  isDayStart,
+  MultiDayConstraints,
+  takeDailyRest,
+} from "./workDay";
 import { wait } from "next/dist/lib/wait";
 
-type advanceKind = "driving" | "shortBreak" | "dailyRest";
+type advanceKind = "driving" | "shortBreak";
 
 export function simulateRoute(
   route: number[],
@@ -26,7 +40,11 @@ export function simulateRoute(
 
     consumeDriving(state, legDuration, constraints);
 
-    handleTimeWindow(state, point);
+    if (hasDailyRests(constraints)) {
+      prepareMultiDayStop(state, point, constraints);
+    } else {
+      handleTimeWindow(state, point);
+    }
     applyServiceTime(state, point, constraints);
     state.lastPointIndex = pointIndex;
   }
@@ -49,16 +67,9 @@ function advanceTime(
     return;
   }
 
-  if (kind === "shortBreak") {
-    state.totalBreakTime += minutes;
-    state.continuousDrivingMinutes = 0;
-    return;
-  }
-
-  state.totalRestTime += minutes;
+  state.totalBreakTime += minutes;
+  state.dayBreakMinutes += minutes;
   state.continuousDrivingMinutes = 0;
-  state.drivingSinceRestMinutes = 0;
-  state.exceptionUsedThisCycle = false;
 }
 
 function consumeDriving(
@@ -66,20 +77,29 @@ function consumeDriving(
   totalMinutes: number,
   constraints: Constraints,
 ) {
-  const { drivingRules, breakRules } = constraints;
-  if (!drivingRules) {
-    consumeDrivingWithBreakRulesFallback(state, totalMinutes, breakRules);
+  if (!hasDailyRests(constraints)) {
+    consumeDrivingWithBreakRulesFallback(
+      state,
+      totalMinutes,
+      constraints.breakRules,
+    );
     return;
   }
 
+  const { drivingRules } = constraints;
   let remaining = totalMinutes;
 
   while (remaining > 0) {
     // Checked before the break: a daily rest also resets continuous driving.
     const dailyCapacity = getDailyDrivingCapacity(state, drivingRules);
 
-    if (dailyCapacity <= 0) {
-      insertDailyRest(state, drivingRules);
+    // A day without any capacity must still make progress, or we would rest forever.
+    const remainingWork = getRemainingWorkMinutes(state, constraints);
+    const workCapacity =
+      remainingWork <= 0 && isDayStart(state) ? Infinity : remainingWork;
+
+    if (dailyCapacity <= 0 || workCapacity <= 0) {
+      takeDailyRest(state, constraints);
       continue;
     }
 
@@ -87,13 +107,32 @@ function consumeDriving(
       drivingRules.maxContinuousDrivingMinutes - state.continuousDrivingMinutes;
 
     if (continuousCapacity <= 0) {
-      advanceTime(state, drivingRules.drivingBreakMinutes, "shortBreak");
+      const breakMinutes = drivingRules.drivingBreakMinutes;
+
+      if (getRemainingDayMinutes(state, constraints) <= breakMinutes) {
+        takeDailyRest(state, constraints);
+      } else {
+        advanceTime(state, breakMinutes, "shortBreak");
+      }
       continue;
     }
 
-    const chunk = Math.min(remaining, continuousCapacity, dailyCapacity);
+    const chunk = Math.min(
+      remaining,
+      continuousCapacity,
+      dailyCapacity,
+      workCapacity,
+    );
     advanceTime(state, chunk, "driving");
     remaining -= chunk;
+
+    if (
+      !state.exceptionUsedThisCycle &&
+      state.drivingSinceRestMinutes > drivingRules.maxDailyDrivingMinutes
+    ) {
+      state.exceptionUsedThisCycle = true;
+      state.exceptionsUsed++;
+    }
   }
 }
 
@@ -128,39 +167,76 @@ function getDailyDrivingCapacity(
   state: RouteSimulationState,
   rules: DrivingRules,
 ): number {
-  const currentLimit = state.exceptionUsedThisCycle
+  const exceptionAvailable =
+    state.exceptionUsedThisCycle ||
+    state.exceptionsUsed < rules.maxExceptionsPerWeek;
+
+  const limit = exceptionAvailable
     ? rules.maxDailyDrivingExceptionMinutes
     : rules.maxDailyDrivingMinutes;
-  const currentCapacity = currentLimit - state.drivingSinceRestMinutes;
 
-  if (currentCapacity > 0) return currentCapacity;
-
-  if (
-    !state.exceptionUsedThisCycle &&
-    state.exceptionsUsed < rules.maxExceptionsPerWeek
-  ) {
-    const exceptionCapacity =
-      rules.maxDailyDrivingExceptionMinutes - state.drivingSinceRestMinutes;
-
-    if (exceptionCapacity > 0) {
-      state.exceptionUsedThisCycle = true;
-      state.exceptionsUsed++;
-      return exceptionCapacity;
-    }
-  }
-
-  return 0;
+  return limit - state.drivingSinceRestMinutes;
 }
 
-function insertDailyRest(state: RouteSimulationState, rules: DrivingRules) {
-  const reducedAvailable = state.reducedRestUsed < rules.maxReducedRestCount;
-  const restMinutes = reducedAvailable
-    ? rules.reducedDailyRestMinutes
-    : rules.regularDailyRestMinutes;
+/** Waits or rests until the point can be served, on a later day if needed. */
+function prepareMultiDayStop(
+  state: RouteSimulationState,
+  point: Point,
+  constraints: MultiDayConstraints,
+) {
+  const service = point.serviceTimeMinutes ?? 0;
+  const window = point.timeWindow;
 
-  if (reducedAvailable) state.reducedRestUsed++;
+  // At most: rest, move to the next shift start, move to the window opening.
+  for (;;) {
+    const now = state.currentTime;
+    const waiting = window ? getMinutesUntilOpen(window, now) : 0;
+    const opening = now + waiting;
+    const opensDuringShift = alignToShift(opening, constraints) === opening;
 
-  advanceTime(state, restMinutes, "dailyRest");
+    if (!isDayStart(state)) {
+      const waitIsDailyRest =
+        opensDuringShift &&
+        waiting >= getRestMinutes(state, constraints.drivingRules);
+
+      if (waitIsDailyRest) {
+        takeDailyRest(state, constraints, opening);
+        continue;
+      }
+      if (waiting + service > getRemainingWorkMinutes(state, constraints)) {
+        takeDailyRest(state, constraints);
+        continue;
+      }
+      state.currentTime += waiting;
+      state.totalWaitingTime += waiting;
+      return;
+    }
+
+    if (
+      opensDuringShift &&
+      fitsNewDay(opening, service, state, constraints)
+    ) {
+      extendRest(state, opening);
+      return;
+    }
+
+    const nextShiftStart = getNextShiftStart(now, constraints);
+    if (nextShiftStart > now) {
+      extendRest(state, nextShiftStart);
+      continue;
+    }
+
+    // Even a full day is not enough: serve anyway and report the violation.
+    if (opensDuringShift) {
+      extendRest(state, opening);
+    } else if (window) {
+      state.violations.timeWindows.push({
+        pointId: point.id,
+        violation: Math.max(1, getMinutesSinceClose(window, now)),
+      });
+    }
+    return;
+  }
 }
 
 function handleTimeWindow(state: RouteSimulationState, point: Point) {

@@ -1,5 +1,7 @@
 export interface RouteSimulationState {
   currentTime: number;
+  dayStartTime: number;
+  dayBreakMinutes: number;
   totalTravelTime: number;
   totalServiceTime: number;
   totalBreakTime: number;
