@@ -9,6 +9,7 @@ export async function addVehicleRoute(
   vehicleRoute: VehicleRoute,
   returnToDepot: boolean,
   depot: Stop,
+  signal: AbortSignal,
   color: string = VEHICLE_COLORS[
     vehicleRoute.vehicleIndex % VEHICLE_COLORS.length
   ],
@@ -40,9 +41,10 @@ export async function addVehicleRoute(
   ];
 
   try {
-    
-    const geometry = await getRouteGeometry(coordinates);
-    
+    const geometry = await getRouteGeometry(coordinates, undefined, signal);
+
+    // The map may have been removed while waiting for OSRM.
+    if (signal.aborted) return;
 
     const latlngs: L.LatLngExpression[] = geometry
       .filter(([lon, lat]) => lon !== undefined && lat !== undefined)
@@ -56,12 +58,12 @@ export async function addVehicleRoute(
     }
    
   } catch (error) {
+    if (signal.aborted) return;
+
     console.warn(
       `Błąd OSRM dla pojazdu ${vehicleRoute.vehicleIndex}, rysuję linię prostą.`,
       error,
     );
-
-    if (!map.getContainer()) return;
 
     if (fallbackLatLngs.length >= 2) {
       L.polyline(fallbackLatLngs, {

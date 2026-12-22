@@ -3,6 +3,7 @@ type Coordinate = [number, number];
 export async function getRouteGeometry(
   coordinates: Coordinate[],
   baseUrl: string = "https://router.project-osrm.org",
+  signal?: AbortSignal,
 ): Promise<Coordinate[]> {
   if (coordinates.length < 2) return coordinates;
 
@@ -10,7 +11,7 @@ export async function getRouteGeometry(
 
   const url = `${baseUrl}/route/v1/driving/${coords}?overview=full&geometries=geojson`;
 
-  const response = await fetch(url);
+  const response = await fetch(url, { signal });
 
   if (!response.ok) {
     throw new Error(`OSRM API request failed with status ${response.status}`);

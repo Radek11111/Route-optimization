@@ -37,9 +37,18 @@ export default function RouteMap({
     addDepotMarker(depot, map);
     addVehicleMarkers(map, vehicleRoutes);
 
+    const abortController = new AbortController();
+
     const drawRoutes = async () => {
       for (const vr of vehicleRoutes) {
-        await addVehicleRoute(map, vr, returnToDepot, depot);
+        if (abortController.signal.aborted) return;
+        await addVehicleRoute(
+          map,
+          vr,
+          returnToDepot,
+          depot,
+          abortController.signal,
+        );
       }
     };
 
@@ -48,6 +57,7 @@ export default function RouteMap({
     mapRef.current = map;
 
     return () => {
+      abortController.abort();
       map.remove();
       mapRef.current = null;
     };

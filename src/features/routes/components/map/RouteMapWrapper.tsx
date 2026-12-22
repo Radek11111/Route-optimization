@@ -1,8 +1,10 @@
 "use client";
+import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useRoute } from "../../api/useRoute";
 import { usePoints } from "../../api/usePoints";
 import { useSolution } from "../../api/useSolution";
+import { Stop } from "./types";
 
 export const RouteMap = dynamic(() => import("./RouteMap"), {
   ssr: false,
@@ -18,40 +20,49 @@ type Props = {
   mode: "EDIT" | "SOLUTION";
 };
 
+function toStop({ id, name, latitude, longitude }: Stop): Stop {
+  return { id, name, latitude, longitude };
+}
+
 export function RouteMapWrapper({ routeId, mode }: Props) {
   const { data: route } = useRoute(routeId);
   const { data: points } = usePoints(routeId);
   const { data: solution } = useSolution(routeId);
 
-  if (!route?.depotPoint) {
+  // Stable references: new ones would remove the map and draw it from scratch.
+  const depotPoint = route?.depotPoint;
+  const depot = useMemo(
+    () =>
+      depotPoint && {
+        id: depotPoint.id,
+        name: depotPoint.name,
+        latitude: depotPoint.latitude,
+        longitude: depotPoint.longitude,
+      },
+    [depotPoint],
+  );
+  const editRoutes = useMemo(
+    () => (points?.length ? [{ vehicleIndex: 0, stops: points.map(toStop) }] : []),
+    [points],
+  );
+  const vehicleRoutes = useMemo(
+    () =>
+      (solution?.vehicleRoutes ?? []).map((vr: any) => ({
+        vehicleIndex: vr.vehicleIndex,
+        stops: vr.stops.map((stop: any) => toStop(stop.point)),
+      })),
+    [solution],
+  );
+
+  if (!route || !depot) {
     return (
       <div className="flex items-center justify-center h-full text-muted-foreground">
         Ustaw depot żeby wyświetlić mapę
       </div>
     );
   }
-  const depot = {
-    id: route.depotPoint.id,
-    name: route.depotPoint.name,
-    latitude: route.depotPoint.latitude,
-    longitude: route.depotPoint.longitude,
-  };
 
   if (mode === "EDIT") {
-    const editRoutes = points?.length
-      ? [
-          {
-            vehicleIndex: 0,
-            stops: points.map((point) => ({
-              id: point.id,
-              name: point.name,
-              latitude: point.latitude,
-              longitude: point.longitude,
-            })),
-          },
-        ]
-      : [];
-
     return (
       <RouteMap
         depot={depot}
@@ -68,16 +79,6 @@ export function RouteMapWrapper({ routeId, mode }: Props) {
       </div>
     );
   }
-
-  const vehicleRoutes = solution.vehicleRoutes.map((vr: any) => ({
-    vehicleIndex: vr.vehicleIndex,
-    stops: vr.stops.map((stop: any) => ({
-      id: stop.point.id,
-      name: stop.point.name,
-      latitude: stop.point.latitude,
-      longitude: stop.point.longitude,
-    })),
-  }));
 
   return (
     <RouteMap
