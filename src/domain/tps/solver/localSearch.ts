@@ -43,7 +43,19 @@ export function localSearch(initialSolution: Solution, input: Input) {
     }
 
     for (let r = 0; r < currentSolution.routes.length; r++) {
-      const result = twoOpt(currentSolution.routes[r], input);
+      const otherRoutes = currentSolution.routes.filter((_, i) => i !== r);
+      const result = twoOpt(currentSolution.routes[r], {
+        ...input,
+        longestOtherRouteMinutes: input.constraints.minimizeDuration
+          ? solutionCostEvaluator(
+              otherRoutes,
+              input.matrix,
+              input.points,
+              input.constraints,
+              input.depotIndex,
+            ).durationMinutes
+          : 0,
+      });
       if (result.improved) {
         currentSolution.routes[r] = result.route;
         improved = true;
@@ -65,6 +77,7 @@ export function localSearch(initialSolution: Solution, input: Input) {
       totalCost: finalCost.totalCost,
       feasible: finalCost.feasible,
       violationMinutes: finalCost.violationMinutes,
+      durationMinutes: finalCost.durationMinutes,
     },
     iterations: iteration,
   };

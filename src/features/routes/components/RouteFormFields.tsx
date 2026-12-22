@@ -24,6 +24,14 @@ const DRIVER_MODE_LABELS: Record<CreateRouteInput["driverMode"], string> = {
   NONE: "Bez ograniczeń",
 };
 
+const OPTIMIZATION_GOAL_LABELS: Record<
+  CreateRouteInput["optimizationGoal"],
+  string
+> = {
+  CHEAPEST: "Najtaniej",
+  FASTEST: "Najszybciej",
+};
+
 function minutesToTime(minutes: number): string {
   const h = Math.floor(minutes / 60)
     .toString()
@@ -198,6 +206,35 @@ export function RouteFormFields() {
           {...register("returnToDepot")}
         />
         <Label htmlFor="returnToDepot">Powrót do bazy</Label>
+      </div>
+
+      <div className="space-y-2">
+        <LabelWithInfo
+          label="Cel optymalizacji"
+          info="Najtaniej: jak najmniej jazdy i odpoczynków, często jednym autem. Najszybciej: jak najwcześniejszy koniec ostatniej trasy, z podziałem punktów między auta, zwykle kosztem większej liczby kilometrów."
+        />
+        <Controller
+          control={control}
+          name="optimizationGoal"
+          render={({ field }) => (
+            <Select value={field.value} onValueChange={field.onChange}>
+              <SelectTrigger>
+                <SelectValue>
+                  {OPTIMIZATION_GOAL_LABELS[field.value]}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(OPTIMIZATION_GOAL_LABELS).map(
+                  ([value, label]) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ),
+                )}
+              </SelectContent>
+            </Select>
+          )}
+        />
       </div>
 
       <div className="space-y-2">

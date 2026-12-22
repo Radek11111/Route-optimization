@@ -5,10 +5,13 @@ import {
   shiftLengthRefinement,
 } from "./create-route.schema";
 
-// Zod applies .default() even after .partial(), so an update without driverMode
-// would silently reset the route to TRUCK.
+// Zod applies .default() even after .partial(), so an update without these
+// fields would silently reset them, e.g. a courier route to TRUCK.
 const partialRouteShape = routeSchemaShape
-  .extend({ driverMode: routeSchemaShape.shape.driverMode.unwrap() })
+  .extend({
+    driverMode: routeSchemaShape.shape.driverMode.unwrap(),
+    optimizationGoal: routeSchemaShape.shape.optimizationGoal.unwrap(),
+  })
   .partial();
 
 function courierBreakRulesRefinement(

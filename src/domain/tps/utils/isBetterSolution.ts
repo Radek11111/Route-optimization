@@ -1,12 +1,20 @@
+import { Constraints } from "@/domain/types/Constraints";
 import { Point } from "@/domain/types/Point";
 import { Solution } from "@/domain/types/Solution";
 
-export type RouteScore = {
+type RouteCost = {
   totalCost: number;
   violationMinutes: number;
+  durationMinutes: number;
 };
 
-export type SolutionScore = RouteScore & {
+type Goal = Pick<Constraints, "minimizeDuration">;
+
+export type SolutionScore = {
+  totalCost: number;
+  violationMinutes: number;
+  /** Set only when the goal is to finish as early as possible. */
+  longestRouteMinutes?: number;
   unassignedCount?: number;
   unassignedPriority?: number;
 };
@@ -16,7 +24,7 @@ const EPSILON = 1e-6;
 
 /**
  * Strict lexicographic comparison: violations, number of unassigned points,
- * their total priority, cost. Equal scores are never an improvement.
+ * their total priority, longest route (if minimized), cost. Equal scores are never an improvement.
  */
 export function isBetterSolution(
   candidate: SolutionScore,
@@ -26,6 +34,7 @@ export function isBetterSolution(
     compare(candidate.violationMinutes, currentBest.violationMinutes) ||
     compare(candidate.unassignedCount, currentBest.unassignedCount) ||
     compare(candidate.unassignedPriority, currentBest.unassignedPriority) ||
+    compare(candidate.longestRouteMinutes, currentBest.longestRouteMinutes) ||
     compare(candidate.totalCost, currentBest.totalCost);
 
   return difference < 0;
@@ -37,24 +46,31 @@ function compare(a = 0, b = 0): number {
 
 /** Score of all routes, optionally with some of them replaced by a candidate. */
 export function scoreRoutes(
-  routes: RouteScore[],
-  replacements: { [routeIndex: number]: RouteScore } = {},
-): RouteScore {
+  routes: RouteCost[],
+  goal: Goal,
+  replacements: { [routeIndex: number]: RouteCost } = {},
+): SolutionScore {
   let totalCost = 0;
   let violationMinutes = 0;
+  let longestRouteMinutes = 0;
 
   for (let i = 0; i < routes.length; i++) {
     const route = replacements[i] ?? routes[i];
     totalCost += route.totalCost;
     violationMinutes += route.violationMinutes;
+
+    if (goal.minimizeDuration && route.durationMinutes > longestRouteMinutes) {
+      longestRouteMinutes = route.durationMinutes;
+    }
   }
 
-  return { totalCost, violationMinutes };
+  return { totalCost, violationMinutes, longestRouteMinutes };
 }
 
 export function scoreSolution(
   solution: Solution,
   points: Point[],
+  goal: Goal = {},
 ): SolutionScore {
   return {
     totalCost: solution.totalCost,
@@ -64,5 +80,8 @@ export function scoreSolution(
       (sum, index) => sum + (points[index].priority ?? 1),
       0,
     ),
+    longestRouteMinutes: goal.minimizeDuration
+      ? solution.durationMinutes
+      : undefined,
   };
 }

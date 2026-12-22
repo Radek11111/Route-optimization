@@ -30,7 +30,7 @@ export function relocateOperator(solution: Solution, input: Input) {
   do {
     improved = false;
 
-    const best = scoreRoutes(routeCosts);
+    const best = scoreRoutes(routeCosts, input.constraints);
 
     outer: for (
       let fromRouteIndex = 0;
@@ -80,7 +80,7 @@ export function relocateOperator(solution: Solution, input: Input) {
                   input.depotIndex,
                 );
 
-            const candidate = scoreRoutes(routeCosts, {
+            const candidate = scoreRoutes(routeCosts, input.constraints, {
               [fromRouteIndex]: fromCost,
               [toRouteIndex]: toCost,
             });
@@ -102,7 +102,7 @@ export function relocateOperator(solution: Solution, input: Input) {
     }
   } while (improved);
 
-  const final = scoreRoutes(routeCosts);
+  const final = scoreRoutes(routeCosts, input.constraints);
   return {
     solution: {
       routes: bestRoutes,

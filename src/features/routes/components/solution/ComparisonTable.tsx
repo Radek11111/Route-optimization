@@ -23,6 +23,12 @@ export function ComparisonTable({ solution }: Props) {
       ? (solution.estimatedPrice / (1 - solution.savedPercent / 100)).toFixed(2)
       : null;
 
+  // Finishing as early as possible may take more kilometers than the naive route.
+  const isLonger = solution.savedDistanceKm < 0;
+  const sign = isLonger ? "+" : "";
+  const distanceDiff = Math.abs(solution.savedDistanceKm ?? 0).toFixed(1);
+  const percentDiff = `${sign}${Math.abs(solution.savedPercent ?? 0)}%`;
+
   const rows = [
     {
       label: "Dystans",
@@ -33,9 +39,9 @@ export function ComparisonTable({ solution }: Props) {
         ? `${solution.totalDistanceKm.toFixed(1)} km`
         : "—",
       diff: solution.savedDistanceKm
-        ? `${solution.savedDistanceKm.toFixed(1)} km (${solution.savedPercent}%)`
+        ? `${sign}${distanceDiff} km (${percentDiff})`
         : "—",
-      positive: true,
+      positive: !isLonger,
     },
     {
       label: "Koszt",
@@ -43,8 +49,8 @@ export function ComparisonTable({ solution }: Props) {
       optimized: solution.estimatedPrice
         ? `${solution.estimatedPrice.toFixed(2)} zł`
         : "—",
-      diff: solution.savedPercent ? `${solution.savedPercent}%` : "—",
-      positive: true,
+      diff: solution.savedPercent ? percentDiff : "—",
+      positive: !isLonger,
     },
     {
       label: "Pojazdy",
@@ -91,11 +97,16 @@ export function ComparisonTable({ solution }: Props) {
           ))}
         </tbody>
       </table>
-      {solution.savedDistanceKm && (
+      {solution.savedDistanceKm > 0 && (
         <p className="mt-2 text-xs text-blue-600 bg-blue-50 rounded px-2 py-1.5">
           {" "}
           ℹ Solver skrócił dystans o {solution.savedDistanceKm.toFixed(1)} km (
           {solution.savedPercent}%)
+        </p>
+      )}
+      {isLonger && (
+        <p className="mt-2 text-xs text-amber-700 bg-amber-50 rounded px-2 py-1.5">
+          {`ℹ Trasa jest dłuższa o ${distanceDiff} km niż naiwna, bo punkty są podzielone między auta lub dopasowane do okien i limitów.`}
         </p>
       )}
     </div>

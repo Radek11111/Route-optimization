@@ -58,16 +58,19 @@ export function SolutionStatsBar({ routeId }: Props) {
         (solution.unassignedPoints?.length ?? 0) > 0 ? "orange" : undefined,
     },
     {
-      label: "Oszczędność",
+      label: solution.savedDistanceKm < 0 ? "Dodatkowy dystans" : "Oszczędność",
       value:
         solution.savedDistanceKm != null
-          ? `${solution.savedDistanceKm.toFixed(1)} km`
+          ? `${Math.abs(solution.savedDistanceKm).toFixed(1)} km`
           : "—",
       highlight: "green",
     },
     {
       label: "vs trasa naiwna",
-      value: solution.savedPercent != null ? `${solution.savedPercent}%` : "—",
+      value: 
+        solution.savedPercent != null
+          ? `${solution.savedPercent < 0 ? "+" : ""}${Math.abs(solution.savedPercent)}%`
+          : "—",
       highlight: "green",
     },
     {

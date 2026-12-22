@@ -14,6 +14,7 @@ export function solutionCostEvaluator(
   let totalCost = 0;
   let feasible = true;
   let violationMinutes = 0;
+  let durationMinutes = 0;
 
   const breakdown = createEmptyBreakdown();
 
@@ -27,6 +28,7 @@ export function solutionCostEvaluator(
     );
     totalCost += result.totalCost;
     violationMinutes += result.violationMinutes;
+    durationMinutes = Math.max(durationMinutes, result.durationMinutes);
 
     breakdown.travelTime += result.breakdown.travelTime;
     breakdown.serviceTime += result.breakdown.serviceTime;
@@ -46,5 +48,5 @@ export function solutionCostEvaluator(
     }
   }
 
-  return { totalCost, feasible, violationMinutes, breakdown };
+  return { totalCost, feasible, violationMinutes, durationMinutes, breakdown };
 }

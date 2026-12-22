@@ -23,6 +23,11 @@ enum SolutionStatus {
   FAILED
 }
 
+enum OptimizationGoal {
+  CHEAPEST
+  FASTEST
+}
+
 enum DriverMode {
   TRUCK
   COURIER
@@ -63,6 +68,8 @@ model Route {
   ratePerKm Float?
 
    driverMode DriverMode @default(TRUCK)
+
+  optimizationGoal OptimizationGoal @default(CHEAPEST)
 
    courierBreakAfterMinutes    Int?
   courierBreakDurationMinutes Int?

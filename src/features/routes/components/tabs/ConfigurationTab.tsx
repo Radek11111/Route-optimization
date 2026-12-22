@@ -60,6 +60,10 @@ export function ConfigurationTab({ routeId }: Props) {
         value={route.ratePerKm ? `${route.ratePerKm.toFixed(2)} zł` : " - "}
       />
       <Row label="Powrót do bazy" value={route.returnToDepot ? "Tak" : "Nie"} />
+      <Row
+        label="Cel optymalizacji"
+        value={route.optimizationGoal === "FASTEST" ? "Najszybciej" : "Najtaniej"}
+      />
       <Section title="Czas pracy" />
       <Row label="Początek" value={minutesToTime(route.workStartMinutes)} />
       {route.driverMode === "TRUCK" ? (

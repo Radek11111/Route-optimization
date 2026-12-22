@@ -18,6 +18,7 @@ const DEFAULT_VALUES: CreateRouteInput = {
   returnToDepot: false,
   ratePerKm: undefined,
   driverMode: "TRUCK",
+  optimizationGoal: "CHEAPEST",
   courierBreakAfterMinutes: undefined,
   courierBreakDurationMinutes: undefined,
 };
@@ -33,6 +34,7 @@ function mapRouteToFormValues(route: RouteType): CreateRouteInput {
     returnToDepot: route.returnToDepot,
     ratePerKm: route.ratePerKm ?? undefined,
     driverMode: route.driverMode,
+    optimizationGoal: route.optimizationGoal,
     courierBreakAfterMinutes: route.courierBreakAfterMinutes ?? undefined,
     courierBreakDurationMinutes: route.courierBreakDurationMinutes ?? undefined,
   };

@@ -11,6 +11,7 @@ export const routeSchemaShape = z.object({
   ratePerKm: z.number().optional(),
 
   driverMode: z.enum(["TRUCK", "COURIER", "NONE"]).default("TRUCK"),
+  optimizationGoal: z.enum(["CHEAPEST", "FASTEST"]).default("CHEAPEST"),
   courierBreakAfterMinutes: z.number().int().min(1).optional(),
   courierBreakDurationMinutes: z.number().int().min(1).optional(),
 });

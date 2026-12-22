@@ -29,7 +29,7 @@ export function swapOperator(solution: Solution, input: Input) {
 
   do {
     improved = false;
-    const best = scoreRoutes(routeCosts);
+    const best = scoreRoutes(routeCosts, input.constraints);
 
     outer: for (let r1 = 0; r1 < bestRoutes.length; r1++) {
       for (let r2 = r1; r2 < bestRoutes.length; r2++) {
@@ -53,7 +53,9 @@ export function swapOperator(solution: Solution, input: Input) {
                 input.depotIndex,
               );
 
-              const candidateScore = scoreRoutes(routeCosts, { [r1]: cost });
+              const candidateScore = scoreRoutes(routeCosts, input.constraints, {
+                [r1]: cost,
+              });
 
               if (isBetterSolution(candidateScore, best)) {
                 bestRoutes[r1] = candidate;
@@ -86,7 +88,7 @@ export function swapOperator(solution: Solution, input: Input) {
               input.depotIndex,
             );
 
-            const candidateScore = scoreRoutes(routeCosts, {
+            const candidateScore = scoreRoutes(routeCosts, input.constraints, {
               [r1]: cost1,
               [r2]: cost2,
             });
@@ -106,7 +108,7 @@ export function swapOperator(solution: Solution, input: Input) {
     }
   } while (improved);
 
-  const final = scoreRoutes(routeCosts);
+  const final = scoreRoutes(routeCosts, input.constraints);
 
   return {
     solution: {

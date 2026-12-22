@@ -11,6 +11,9 @@ export interface Constraints {
 
   returnToDepot?: boolean;
 
+  /** Finish the longest route as early as possible, even at a higher cost. */
+  minimizeDuration?: boolean;
+
   drivingRules?: DrivingRules;
 }
 

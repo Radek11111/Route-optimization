@@ -71,5 +71,6 @@ export function routeCostEvaluator(
     breakdown,
     feasible,
     violationMinutes,
+    durationMinutes: state.currentTime - constraints.workStartMinutes,
   };
 }

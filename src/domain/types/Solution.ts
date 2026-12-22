@@ -4,4 +4,5 @@ export type Solution = {
   totalCost: number;
   feasible: boolean;
   violationMinutes: number;
+  durationMinutes?: number;
 };

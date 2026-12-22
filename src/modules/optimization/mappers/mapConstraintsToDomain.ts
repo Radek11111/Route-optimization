@@ -10,6 +10,7 @@ export function mapConstraintsToDomain(route: Route): Constraints {
     workEndMinutes: route.workEndMinutes,
     maxWorkDurationMinutes: route.maxWorkDurationMinutes,
     returnToDepot: route.returnToDepot,
+    minimizeDuration: route.optimizationGoal === "FASTEST",
   };
 
   switch (route.driverMode) {

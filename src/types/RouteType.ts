@@ -14,6 +14,7 @@ export type RouteType = {
   ratePerKm: number | null;
 
   driverMode: "TRUCK" | "COURIER" | "NONE";
+  optimizationGoal: "CHEAPEST" | "FASTEST";
   courierBreakAfterMinutes: number | null;
   courierBreakDurationMinutes: number | null;
 

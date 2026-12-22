@@ -1,13 +1,15 @@
 import { Constraints } from "@/domain/types/Constraints";
 import { Point } from "@/domain/types/Point";
 import { routeCostEvaluator } from "../evaluators/routeCostEvaluator";
-import { isBetterSolution } from "../utils/isBetterSolution";
+import { isBetterSolution, scoreRoutes } from "../utils/isBetterSolution";
 
 type Input = {
   matrix: number[][];
   points: Point[];
   constraints: Constraints;
   depotIndex: number;
+  /** Duration of the longest other route: shortening below it gains nothing. */
+  longestOtherRouteMinutes?: number;
 };
 
 type TwoOptResult = {
@@ -27,6 +29,17 @@ export function twoOpt(route: number[], input: Input): TwoOptResult {
     input.depotIndex,
   );
 
+  const score = (cost: typeof bestCost) =>
+    scoreRoutes([cost], input.constraints, {
+      0: {
+        ...cost,
+        durationMinutes: Math.max(
+          cost.durationMinutes,
+          input.longestOtherRouteMinutes ?? 0,
+        ),
+      },
+    });
+
   let improved = false;
 
   const n = route.length;
@@ -43,7 +56,7 @@ export function twoOpt(route: number[], input: Input): TwoOptResult {
         input.depotIndex,
       );
 
-      if (isBetterSolution(newCost, bestCost)) {
+      if (isBetterSolution(score(newCost), score(bestCost))) {
         bestRoute = newRoute;
         bestCost = newCost;
         improved = true;

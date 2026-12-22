@@ -49,8 +49,8 @@ export function multiStartSolver(input: Input): Solution {
     if (
       !bestSolution ||
       isBetterSolution(
-        scoreSolution(candidate, input.points),
-        scoreSolution(bestSolution, input.points),
+        scoreSolution(candidate, input.points, input.constraints),
+        scoreSolution(bestSolution, input.points, input.constraints),
       )
     ) {
       bestSolution = candidate;
