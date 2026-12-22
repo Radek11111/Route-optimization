@@ -24,7 +24,7 @@ It reports total cost, feasibility, distance/time saved vs. a naive route, and p
 | Framework | Next.js 16 (App Router), TypeScript |
 | Auth | Clerk |
 | Database | PostgreSQL (Neon) via Prisma ORM |
-| Rate limiting | Upstash Redis (`@upstash/ratelimit`) |
+| Rate limiting | PostgreSQL (fixed window per user) |
 | Forms & validation | react-hook-form, Zod |
 | UI | shadcn/ui, Tailwind CSS |
 | Maps | Leaflet, react-leaflet |
@@ -38,7 +38,7 @@ It reports total cost, feasibility, distance/time saved vs. a naive route, and p
 - **Solver isolation:** the optimization engine (`multiStartSolver` → `nearestNeighborMultiRandom` → `localSearch` with relocate/swap operators) works purely on abstract matrices, points, and constraints — it has no knowledge of currency, distance units, HTTP, or the database. All enrichment (pricing, KPIs, persistence) happens after optimization, in the service layer.
 - **Layered backend:** Schema/DTO → Repository → Service → Route Handler, with mappers translating between DB records and domain types.
 - **Ownership checks on every endpoint:** every route/point/solution API handler verifies the authenticated user owns the resource before reading or mutating it (prevents IDOR).
-- **Rate limiting on the optimize endpoint:** sliding-window limiting per user via Upstash Redis, since route optimization is the most compute-intensive operation in the app.
+- **Rate limiting on the optimize endpoint:** fixed-window limiting per user (3 requests per minute), counted atomically in PostgreSQL, since route optimization is the most compute-intensive operation in the app.
 
 See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for a deeper breakdown, [`SOLVER.md`](./SOLVER.md) for the optimization algorithm, and [`API.md`](./API.md) for endpoint documentation.
 
@@ -49,7 +49,6 @@ See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for a deeper breakdown, [`SOLVER.md`]
 - Node.js 20+
 - A PostgreSQL database (e.g. [Neon](https://neon.tech))
 - A [Clerk](https://clerk.com) account (Development instance is fine for local dev)
-- An [Upstash](https://upstash.com) Redis database
 
 ### Setup
 
@@ -71,10 +70,6 @@ NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 # Database (Neon)
 DATABASE_URL=postgresql://...          # pooled connection, used at runtime
 DIRECT_URL=postgresql://...            # direct connection, used for migrations
-
-# Rate limiting
-UPSTASH_REDIS_REST_URL=https://...
-UPSTASH_REDIS_REST_TOKEN=...
 
 # Routing
 MATRIX_PROVIDER=osrm

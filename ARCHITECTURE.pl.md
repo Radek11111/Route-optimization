@@ -80,7 +80,7 @@ Styl: factory functions z closures, nie klasy z jedną metodą — to konsekwent
 
 - `GET /api/routes/[id]` — dane trasy
 - `GET /api/routes/[id]/solution` — rozwiązanie
-- `POST /api/routes/[id]/optimize` — wywołuje `runOptimizationService`, limitowany per użytkownik przez Upstash
+- `POST /api/routes/[id]/optimize` — wywołuje `runOptimizationService`, limitowany per użytkownik w PostgreSQL (tabela `RateLimit`)
 
 ### 3.4 Infrastructure
 

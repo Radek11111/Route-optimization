@@ -203,3 +203,11 @@ model UnassignedPoint {
   @@unique([solutionId, pointId])
   @@index([solutionId])
 }
+
+
+// Request counter per user, see src/lib/rateLimit.ts
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime @db.Timestamptz(3)
+}

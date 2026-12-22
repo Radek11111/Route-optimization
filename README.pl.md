@@ -24,7 +24,7 @@ Aplikacja raportuje całkowity koszt, wykonalność trasy (feasibility), dystans
 | Framework | Next.js 16 (App Router), TypeScript |
 | Autoryzacja | Clerk |
 | Baza danych | PostgreSQL (Neon) przez Prisma ORM |
-| Rate limiting | Upstash Redis (`@upstash/ratelimit`) |
+| Rate limiting | PostgreSQL (stałe okno per użytkownik) |
 | Formularze i walidacja | react-hook-form, Zod |
 | UI | shadcn/ui, Tailwind CSS |
 | Mapy | Leaflet, react-leaflet |
@@ -38,7 +38,7 @@ Aplikacja raportuje całkowity koszt, wykonalność trasy (feasibility), dystans
 - **Izolacja solvera:** silnik optymalizacji (`multiStartSolver` → `nearestNeighborMultiRandom` → `localSearch` z operatorami relocate/swap) operuje wyłącznie na abstrakcyjnych macierzach, punktach i ograniczeniach — nie ma żadnej wiedzy o walucie, jednostkach dystansu, HTTP czy bazie danych. Całe wzbogacanie wyniku (ceny, KPI, zapis do bazy) dzieje się po optymalizacji, w warstwie serwisowej.
 - **Warstwowy backend:** Schema/DTO → Repository → Service → Route Handler, z mapperami tłumaczącymi między rekordami z bazy a typami domenowymi.
 - **Sprawdzanie właściciela zasobu na każdym endpoincie:** każdy handler API (trasy, punkty, rozwiązania) weryfikuje, że zalogowany użytkownik jest właścicielem zasobu, zanim go odczyta lub zmodyfikuje (ochrona przed IDOR).
-- **Rate limiting na endpoincie optymalizacji:** limitowanie typu sliding-window per użytkownik przez Upstash Redis, ponieważ optymalizacja trasy jest najbardziej kosztowną operacją w aplikacji.
+- **Rate limiting na endpoincie optymalizacji:** stałe okno per użytkownik (3 żądania na minutę), liczone atomowo w PostgreSQL, ponieważ optymalizacja trasy jest najbardziej kosztowną operacją w aplikacji.
 
 Zobacz [`ARCHITECTURE.md`](./ARCHITECTURE.md) po głębszy opis architektury, [`SOLVER.md`](./SOLVER.md) po opis algorytmu optymalizacji oraz [`API.md`](./API.md) po dokumentację endpointów.
 
@@ -49,7 +49,6 @@ Zobacz [`ARCHITECTURE.md`](./ARCHITECTURE.md) po głębszy opis architektury, [`
 - Node.js 20+
 - Baza PostgreSQL (np. [Neon](https://neon.tech))
 - Konto [Clerk](https://clerk.com) (instancja Development jest wystarczająca do dev)
-- Baza Redis na [Upstash](https://upstash.com)
 
 ### Konfiguracja
 
@@ -71,10 +70,6 @@ NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 # Baza danych (Neon)
 DATABASE_URL=postgresql://...          # połączenie pooled, używane w runtime
 DIRECT_URL=postgresql://...            # połączenie direct, używane do migracji
-
-# Rate limiting
-UPSTASH_REDIS_REST_URL=https://...
-UPSTASH_REDIS_REST_TOKEN=...
 
 # Routing
 MATRIX_PROVIDER=osrm

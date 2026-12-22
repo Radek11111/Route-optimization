@@ -119,6 +119,16 @@ Unique constraint: `(solutionId, pointId)`. Index: `solutionId`.
 
 > **Known gap:** the `reason` field exists on the schema but the solver does not currently write a human-readable explanation for *why* a point was left unassigned (e.g. "no vehicle capacity left", "outside all vehicles' time windows"). This is on the roadmap — see [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
+### `RateLimit`
+
+Per-user request counter (see `src/lib/rateLimit.ts`). Not related to other models; one row per user, reused by subsequent windows.
+
+| Field | Type | Notes |
+|---|---|---|
+| `key` | `String` | primary key, `optimize:<userId>` |
+| `count` | `Int` | requests in the current window |
+| `resetAt` | `DateTime` (timestamptz) | end of the current window |
+
 ## Enums
 
 ```prisma

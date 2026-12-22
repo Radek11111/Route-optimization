@@ -87,7 +87,7 @@ Body: `{ pointId: string }`. Checks that the point exists and belongs to the rou
 ### POST /api/routes/[id]/optimize
 No body. Flow:
 1. `requireRouteOwner`
-2. Rate limit (`optimizeRateLimit.limit(userId)`, Upstash sliding window) — on limit exceeded, **429** + `X-RateLimit-Limit` / `X-RateLimit-Remaining` / `X-RateLimit-Reset` headers.
+2. Rate limit (`optimizeRateLimit.limit(userId)`, fixed window of 3 requests / 60 s, counted in PostgreSQL) — on limit exceeded, **429** + `X-RateLimit-Limit` / `X-RateLimit-Remaining` / `X-RateLimit-Reset` headers.
 3. `runOptimizationService` — see `SOLVER.md`.
 4. `saveOptimizationResultService` — persists `Solution` + `VehicleRoute` + `RouteStop` + `UnassignedPoint` in a single Prisma transaction.
 5. 200 → `{ success: true, data: OptimalizationResponseDto }`.

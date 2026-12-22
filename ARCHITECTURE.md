@@ -80,7 +80,7 @@ Style: factory functions with closures, not single-method classes — this is a 
 
 - `GET /api/routes/[id]` — route data
 - `GET /api/routes/[id]/solution` — solution data
-- `POST /api/routes/[id]/optimize` — triggers `runOptimizationService`, rate-limited per user via Upstash
+- `POST /api/routes/[id]/optimize` — triggers `runOptimizationService`, rate-limited per user in PostgreSQL (`RateLimit` table)
 
 ### 3.4 Infrastructure
 

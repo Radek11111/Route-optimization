@@ -119,6 +119,16 @@ Unique constraint: `(solutionId, pointId)`. Indeks: `solutionId`.
 
 > **Znany brak:** pole `reason` istnieje w schemacie, ale solver obecnie nie zapisuje czytelnego wyjaśnienia *czemu* punkt został nieprzypisany (np. "brak pojemności pojazdu", "poza oknami czasowymi wszystkich pojazdów"). To jest na roadmapie — patrz [`ARCHITECTURE.md`](./ARCHITECTURE.pl.md).
 
+### `RateLimit`
+
+Licznik żądań per użytkownik (patrz `src/lib/rateLimit.ts`). Bez relacji z innymi modelami; jeden wiersz na użytkownika, nadpisywany w kolejnych oknach.
+
+| Pole | Typ | Uwagi |
+|---|---|---|
+| `key` | `String` | primary key, `optimize:<userId>` |
+| `count` | `Int` | liczba żądań w bieżącym oknie |
+| `resetAt` | `DateTime` (timestamptz) | koniec bieżącego okna |
+
 ## Enumy
 
 ```prisma
