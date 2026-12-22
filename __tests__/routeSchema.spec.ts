@@ -51,3 +51,23 @@ describe("route working hours validation", () => {
     );
   });
 });
+
+describe("route update and driverMode", () => {
+  it("does not touch driverMode when it is not part of the update", () => {
+    expect(updateRouteSchema.parse({ name: "Renamed" })).toEqual({
+      name: "Renamed",
+    });
+  });
+
+  it("keeps an explicitly sent driverMode", () => {
+    expect(updateRouteSchema.parse({ driverMode: "NONE" }).driverMode).toBe(
+      "NONE",
+    );
+  });
+
+  it("still defaults a new route to TRUCK", () => {
+    const { driverMode, ...withoutMode } = validRoute;
+
+    expect(createRouteSchema.parse(withoutMode).driverMode).toBe(driverMode);
+  });
+});
